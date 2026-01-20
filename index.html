@@ -1,18 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Package Tracker</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Package Tracker</title>
 </head>
 <body>
-    <div class="container">
-        <h1>Package Tracker</h1>
-        <input type="text" id="trackingNumber" placeholder="Enter tracking number" />
-        <button onclick="trackPackage()">Track</button>
-        <div id="status"></div>
-    </div>
-    <script src="script.js"></script>
+  <h1>Package Tracker</h1>
+
+  <input id="trackingNumber" type="text" placeholder="Enter tracking number" />
+  <button id="trackBtn" type="button">Track</button>
+
+  <p id="result"></p>
+
+  <script>
+    // Make sure the button works even if the script loads before the HTML
+    document.addEventListener("DOMContentLoaded", function () {
+      var btn = document.getElementById("trackBtn");
+      btn.addEventListener("click", function () {
+        var trackingNumber = document.getElementById("trackingNumber").value.trim();
+        var resultDiv = document.getElementById("result");
+
+        if (!trackingNumber) {
+          resultDiv.textContent = "Please enter a tracking number.";
+          return;
+        }
+
+        resultDiv.textContent = "Tracking...";
+
+        setTimeout(function () {
+          resultDiv.textContent = "Package " + trackingNumber + " is in transit.";
+        }, 1000);
+      });
+    });
+  </script>
 </body>
 </html>
