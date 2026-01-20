@@ -3,34 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Package Tracker</title>
+  <title>Share My Location (Permission Based)</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; max-width: 700px; margin: 0 auto; }
+    button { padding: 10px 14px; cursor: pointer; }
+    .row { margin: 12px 0; }
+    code { background:#f3f3f3; padding: 2px 6px; border-radius: 6px; }
+    .small { font-size: 14px; opacity: 0.8; }
+  </style>
 </head>
 <body>
-  <h1>Package Tracker</h1>
+  <h1>Share My Location</h1>
+  <p class="small">This works only if you press the button and allow location permission.</p>
 
-  <input id="trackingNumber" type="text" placeholder="Enter tracking number" />
-  <button id="trackBtn" type="button">Track</button>
+  <div class="row">
+    <button id="btn">📍 Share my current location</button>
+  </div>
 
-  <p id="result"></p>
+  <div class="row" id="status"></div>
+
+  <div class="row" id="result" style="display:none;">
+    <p><strong>Latitude:</strong> <code id="lat"></code></p>
+    <p><strong>Longitude:</strong> <code id="lng"></code></p>
+    <p><strong>Accuracy:</strong> <code id="acc"></code> meters</p>
+    <p><strong>Google Maps:</strong> <a id="mapsLink" href="#" target="_blank" rel="noopener">Open location</a></p>
+  </div>
 
   <script>
-    // Make sure the button works even if the script loads before the HTML
     document.addEventListener("DOMContentLoaded", function () {
-      var btn = document.getElementById("trackBtn");
-      btn.addEventListener("click", function () {
-        var trackingNumber = document.getElementById("trackingNumber").value.trim();
-        var resultDiv = document.getElementById("result");
+      var btn = document.getElementById("btn");
+      var status = document.getElementById("status");
+      var result = document.getElementById("result");
 
-        if (!trackingNumber) {
-          resultDiv.textContent = "Please enter a tracking number.";
+      function showError(err) {
+        // Common cases: permission denied, insecure context, timeout
+        status.textContent = "❌ " + err;
+        result.style.display = "none";
+      }
+
+      btn.addEventListener("click", function () {
+        status.textContent = "Requesting permission...";
+        result.style.display = "none";
+
+        if (!navigator.geolocation) {
+          showError("Geolocation is not supported by this browser.");
           return;
         }
 
-        resultDiv.textContent = "Tracking...";
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            var lat = pos.coords.latitude;
+            var lng = pos.coords.longitude;
+            var acc = Math.round(pos.coords.accuracy || 0);
 
-        setTimeout(function () {
-          resultDiv.textContent = "Package " + trackingNumber + " is in transit.";
-        }, 1000);
+            document.getElementById("lat").textContent = lat;
+            document.getElementById("lng").textContent = lng;
+            document.getElementById("acc").textContent = acc;
+
+            var mapsUrl = "https://www.google.com/maps?q=" + lat + "," + lng;
+            var a = document.getElementById("mapsLink");
+            a.href = mapsUrl;
+
+            status.textContent = "✅ Location received.";
+            result.style.display = "block";
+          },
+          function (error) {
+            if (error.code === 1) showError("Permission denied. Please allow location access.");
+            else if (error.code === 2) showError("Position unavailable. Turn on GPS and try again.");
+            else if (error.code === 3) showError("Timed out. Try again near a window or with better signal.");
+            else showError("Unknown error.");
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+          }
+        );
       });
     });
   </script>
